@@ -1,1 +1,14 @@
-{"name": "Pumpkin workshop", "short_name": "Pumpkin", "id": "./", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#17100c", "theme_color": "#17100c", "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}]}
+{
+    "name": "Seasonal Workshop",
+    "short_name": "Workshop",
+    "id": "./",
+    "start_url": "./",
+    "scope": "./",
+    "display": "standalone",
+    "background_color": "#171922",
+    "theme_color": "#171922",
+    "icons": [
+        { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+        { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+    ]
+}

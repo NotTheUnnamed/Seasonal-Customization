@@ -1,7 +1,9 @@
-# Pumpkin Carver
+# Seasonal Workshop
 
-A simple installable pumpkin carving app. Draw on the pumpkin, undo, or start over. English, Norwegian and Japanese, with language and designs saved automatically on your device.
+An installable [GitHub Pages workshop](https://nottheunnamed.github.io/Seasonal-Customization/) with two activities. Draw shapes to carve a glowing pumpkin, or make a snowflake with presets, colors and sliders. Open **More details** for extra snowflake patterns and save your creation as a PNG.
 
-No dependencies or build step. Serve these files from an HTTPS static host. On mobile, use Install app / Add to Home Screen.
+The menu previews your latest designs. The workshop saves both designs and your choice of English, Norwegian Bokmål or Japanese in your browser.
 
-Original pumpkin image and carving implementation: rollingsimulator.com (The Unnamed).
+Serve the repository root over HTTPS or localhost. The site has no build step or dependencies. Use **Install app** or **Add to Home Screen** on supported devices to open it like an app.
+
+The original pumpkin artwork and carving code are by The Unnamed. The snowflake renderer, presets and visual pattern picker are adapted from [Sols Rolling Calculator](https://github.com/NotTheUnnamed/Sols-Rolling-Calculator/tree/adf43c5428cf5425d4b7a33de90724031b49c87e), with its [source license](https://github.com/NotTheUnnamed/Sols-Rolling-Calculator/blob/adf43c5428cf5425d4b7a33de90724031b49c87e/LISENCE.md).

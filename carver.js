@@ -2,8 +2,9 @@
     'use strict';
     const asset = new URL('pumpkin.png', document.currentScript.src).href;
     const storageKey = 'pumpkinWorkshop:v1';
-    const dialog = document.getElementById('pumpkin-carver');
     const canvas = document.getElementById('pumpkin-canvas');
+    const preview = document.getElementById('pumpkin-menu-preview');
+    const previewContext = preview.getContext('2d');
     const status = document.getElementById('pumpkin-status');
     const undo = document.getElementById('pumpkin-undo');
     const reset = document.getElementById('pumpkin-reset');
@@ -20,8 +21,8 @@
     let cursor = [0.5, 0.48];
     let keyboard = false;
     let frame = 0;
+    let notice = '';
     const surfaces = new Map();
-    if (!dialog || !canvas) return;
 
     function readCuts() {
         try {
@@ -42,8 +43,10 @@
         return surfaces.get(name);
     }
     function context(name) {
-        const ctx = surface(name).getContext('2d');
-        ctx.reset();
+        const layer = surface(name);
+        const ctx = layer.getContext('2d');
+        if (ctx.reset) ctx.reset();
+        else layer.width = width;
         return ctx;
     }
     function trace(ctx, points, close = true) {
@@ -147,48 +150,32 @@
         }
     }
     function schedule() { if (!frame) frame = requestAnimationFrame(render); }
-    const languages = {
-        en: {undo:'Undo',reset:'Start over',language:'Language',canvas:'Pumpkin carving surface',title:'Pumpkin',limit:'64 cuts reached. Undo or start over.',small:'Draw a larger shape.',load:'Unable to load pumpkin. Please reload.',storage:'Unable to save on this device.'},
-        nb: {undo:'Angre',reset:'Begynn på nytt',language:'Språk',canvas:'Gresskar til utskjæring',title:'Gresskar',limit:'64 utskjæringer nådd. Angre eller begynn på nytt.',small:'Tegn en større figur.',load:'Kunne ikke laste gresskaret. Last siden på nytt.',storage:'Kunne ikke lagre på denne enheten.'},
-        ja: {undo:'元に戻す',reset:'やり直す',language:'言語',canvas:'かぼちゃを彫るキャンバス',title:'かぼちゃ',limit:'彫れるのは64か所までです。元に戻すか、やり直してください。',small:'もっと大きな形を描いてください。',load:'かぼちゃを読み込めません。再読み込みしてください。',storage:'この端末に保存できませんでした。'}
-    };
-    const languageSelect = document.getElementById('language');
-    let language = 'en';
-    let notice = '';
-    try { const saved = localStorage.getItem('pumpkinWorkshop:language'); if (languages[saved]) language = saved; } catch {}
+
+    function renderDesign() {
+        renderBase();
+        previewContext.clearRect(0, 0, preview.width, preview.height);
+        previewContext.drawImage(surface('base'), 0, 0, preview.width, preview.height);
+        schedule();
+    }
+
     function controls(message = '') {
         notice = message;
-        undo.disabled = !history.length;
-        reset.disabled = !cuts.length;
-        status.textContent = languages[language][notice] || '';
+        undo.disabled = !image || !history.length;
+        reset.disabled = !image || !cuts.length;
+        status.textContent = notice ? Workshop.text(notice) : '';
     }
-    function applyLanguage() {
-        const text = languages[language];
-        document.documentElement.lang = language;
-        document.title = text.title;
-        languageSelect.value = language;
-        languageSelect.setAttribute('aria-label', text.language);
-        canvas.setAttribute('aria-label', text.canvas);
-        undo.textContent = '↶ ' + text.undo;
-        reset.textContent = '↺ ' + text.reset;
-        controls(notice);
-    }
-    languageSelect.addEventListener('change', () => {
-        language = languageSelect.value;
-        try { localStorage.setItem('pumpkinWorkshop:language', language); } catch {}
-        applyLanguage();
-    });
+    document.addEventListener('workshop:languagechange', () => controls(notice));
+
     function save() {
-        try { localStorage.setItem(storageKey, JSON.stringify(cuts)); } catch { controls('storage'); }
+        try { localStorage.setItem(storageKey, JSON.stringify(cuts)); } catch { controls('storageError'); }
     }
-    applyLanguage();
-    function commit(next, message) {
-        if (next.length > limit) { controls('limit'); schedule(); return; }
+    function commit(next) {
+        if (next.length > limit) { controls('pumpkinLimit'); schedule(); return; }
         history.push(cuts);
         if (history.length > limit) history.shift();
         cuts = next;
         draft = [];
-        renderBase(); schedule(); controls(); save();
+        renderDesign(); controls(); save();
     }
     function carve() {
         const points = draft;
@@ -197,8 +184,8 @@
             const next = points[(index + 1) % points.length];
             return sum + point[0] * next[1] - next[0] * point[1];
         }, 0);
-        if (points.length >= 3 && Math.abs(area) > 0.00015) commit([...cuts, points], 'Cut carved. Looking brighter already.');
-        else { controls('small'); schedule(); }
+        if (points.length >= 3 && Math.abs(area) > 0.00015) commit([...cuts, points]);
+        else { controls('pumpkinSmall'); schedule(); }
     }
     function hit([x, y]) {
         if (!pixels) return false;
@@ -220,7 +207,7 @@
         const start = point(event);
         if (!hit(start)) return;
         event.preventDefault(); keyboard = false;
-        canvas.focus(); pointer = event.pointerId;
+        canvas.focus({ preventScroll: true }); pointer = event.pointerId;
         draft = [start]; canvas.setPointerCapture(pointer); schedule();
     });
     canvas.addEventListener('pointermove', event => {
@@ -255,8 +242,8 @@
     });
     undo.addEventListener('click', () => {
         if (!history.length) return;
-        cuts = history.pop(); draft = []; renderBase(); schedule(); controls(); save();
+        cuts = history.pop(); draft = []; renderDesign(); controls(); save();
     });
-    reset.addEventListener('click', () => commit([], 'A fresh pumpkin. Undo brings your previous design back.'));
-    loadImage().then(() => { renderBase(); controls(); schedule(); }).catch(() => controls('load'));
+    reset.addEventListener('click', () => commit([]));
+    loadImage().then(() => { renderDesign(); controls(); }).catch(() => controls('pumpkinLoad'));
 })();
